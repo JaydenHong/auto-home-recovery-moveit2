@@ -164,7 +164,7 @@ Real-mode motion on controller 3.2 triggers a `[2.1908] desired position = -nan`
 - M2, contact-aware recovery (detect, retreat, replan): Jan 2027
 - M3, webcam obstacle perception: Jan 2027
 
-## Safety
+## Safety Disclaimer
 
 This is not a safety system. The Doosan arm has its own built-in collision detection, which triggers a protective stop and needs a human to recover. This project detects contact earlier, at a lower threshold, and retreats and replans without triggering that stop. That avoids downtime. It does not replace the built-in interlock.
 
