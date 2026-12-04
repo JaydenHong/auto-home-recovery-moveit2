@@ -1,4 +1,4 @@
-# auto-home-recovery-moveit2
+# Collision-Free Home Recovery for a 6-Axis Robot Arm
 
 A 6-axis arm returns home collision-free from any pose.
 
@@ -38,9 +38,8 @@ A webcam node feeds detected obstacles into the planning scene, so the planner k
 
 ## Tested on
 
-- Robot: Doosan M0617
-- Stack: ROS 2 Jazzy, MoveIt2
-- Environment: Ubuntu 24.04 on WSL
+- Hardware: Doosan M0617
+- Software: ROS 2 Jazzy, MoveIt2, Ubuntu 24.04 on WSL
 
 The cell model is built from primitives first (boxes and cylinders). The tool model starts as a bounding-box envelope and moves to an exact mesh later.
 
@@ -50,7 +49,80 @@ Not yet measured. The plan is 10 to 20 start poses, a mix of random poses and po
 
 ## Build and run
 
-Work in progress. The virtual setup is being built first: clone the Doosan driver, build the workspace, then run RViz and MoveIt in virtual mode and test planning to home. Real-robot runs follow after the virtual test passes.
+Follow the official procedure in the Doosan README
+([doosan-robot2, jazzy branch](https://github.com/DoosanRobotics/doosan-robot2)).
+The notes below are only what differs from that procedure, or what it does
+not cover.
+
+### Prerequisites
+
+#### Install Ubuntu 24.04 on WSL
+
+In PowerShell, install Ubuntu 24.04 on WSL:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Check memory inside WSL:
+
+```bash
+free -h
+```
+
+If memory is capped at 4 GB, the build dies with a cc1plus OOM error.
+Raise it in `%USERPROFILE%\.wslconfig`:
+
+```ini
+[wsl2]
+memory=16GB
+swap=8GB
+```
+
+Then restart WSL (in PowerShell):
+
+```powershell
+wsl --shutdown
+```
+
+#### Install ROS 2 Jazzy
+
+Install ROS2 Jazzy distro by following the official guide:
+[ROS 2 Jazzy Installation (Ubuntu)](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
+
+#### Install CycloneDDS
+
+FastDDS is often reported to cause ROS2 discovery issue running on WSL,
+CycloneDDS is recommended in WSL env.
+
+```bash
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+```
+
+#### Install Doosan ROS2 package
+
+Install Doosan ROS2 Jazzy branch by following the official guide, and stop
+before build:
+[doosan-robot2, jazzy branch](https://github.com/DoosanRobotics/doosan-robot2)
+
+In WSL env, patching `run_drcf.sh` to add `--privileged` is required
+([issue #177](https://github.com/DoosanRobotics/doosan-robot2/issues/177)):
+
+```bash
+sed -i 's/docker run -dit --rm/docker run -dit --privileged --rm/' ~/ros2_ws/src/doosan-robot2/dsr_common2/bin/run_drcf.sh
+grep -n "docker run" ~/ros2_ws/src/doosan-robot2/dsr_common2/bin/run_drcf.sh
+```
+
+The build copies this script into `install/`, so patch before building.
+
+#### Build the package
+
+```bash
+cd ~/ros2_ws && colcon build --cmake-args -DDRCF_VER=3
+```
+
+Use `-DDRCF_VER=3` for controller 3.2, `2` for a 2.12 controller.
 
 ## Status
 
