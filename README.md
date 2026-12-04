@@ -124,9 +124,43 @@ cd ~/ros2_ws && colcon build --cmake-args -DDRCF_VER=3
 
 Use `-DDRCF_VER=3` for controller 3.2, `2` for a 2.12 controller.
 
+#### Run the bringup
+
+Virtual mode, RViz:
+
+```bash
+ros2 launch dsr_bringup2 dsr_bringup2_rviz.launch.py mode:=virtual host:=127.0.0.1 port:=12345 model:=m0617
+```
+
+Virtual mode, MoveIt:
+
+```bash
+ros2 launch dsr_bringup2 dsr_bringup2_moveit.launch.py mode:=virtual model:=m0617 host:=127.0.0.1
+```
+
+Real mode, RViz:
+
+```bash
+ros2 launch dsr_bringup2 dsr_bringup2_rviz.launch.py mode:=real host:=192.168.1.100 port:=12345 model:=m0617 rt_host:=192.168.1.100
+```
+
+Real mode, MoveIt:
+
+```bash
+ros2 launch dsr_bringup2 dsr_bringup2_moveit.launch.py mode:=real host:=192.168.1.100 port:=12345 model:=m0617 rt_host:=192.168.1.100
+```
+
+Replace `192.168.1.100` with your controller IP.
+
+Real mode needs Remote mode OFF on the teach pendant. With Remote ON, the controller refuses the control-authority handover and the driver reports `AUTHORITY : MONITORING_ACCESS_CONTROL_DENY`.
+
+For controllers up to 3.3, set `rt_host` to the controller IP. Without it the driver falls back to `192.168.137.50` and the RT stream fails. From 3.4, the RT stream is on the API address, so `rt_host` is the controller IP. Tested on controller 3.2 (DRCF GF03020100, DRFL GL013305).
+
+Real-mode motion on controller 3.2 triggers a `[2.1908] desired position = -nan` alarm and the servo turns off after the move. This is a Doosan firmware bug, fixed in V3.7. The MoveIt trajectory itself contains no NaN (verified). If you run controller 3.2, update the firmware to V3.7 or later.
+
 ## Status
 
-- M1, collision-free home recovery, including planner tuning and validation: in progress, due Dec 18, 2026
+- M1, collision-free home recovery: in progress, home recovery and numbers due Dec 24, 2026; planner tuning and validation in Jan 2027
 - M2, contact-aware recovery (detect, retreat, replan): Jan 2027
 - M3, webcam obstacle perception: Jan 2027
 
